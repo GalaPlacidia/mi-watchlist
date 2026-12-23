@@ -442,7 +442,161 @@ Remátalo con las tres cosas cortas de antes (Pages, borrar la carpeta vieja, pe
 la conversación en ia.txt) y nos ponemos con el repaso.
 
 
+========================================
+Conversación con Claude — 17/12/2026
+Proyecto "Mi Watchlist" · DWEC 2º DAW
+========================================
+Miro por dónde íbamos y seguimos desde ahí.
 
+Muy bien, Espe: el montaje está hecho. Falta un remate y empezamos el repaso.
 
+Remate: ia.txt no está subido
 
+En tu captura, ia.txt sale en naranja con una M (Modified): el archivo ha cambiado desde tu último commit, así que GitHub aún no tiene esa versión. node_modules sale en gris porque .gitignore la excluye, y eso está bien.
+
+En el segundo terminal, no en el del servidor:
+
+git status
+git add .
+git commit -m "Añade la conversación de montaje a ia.txt"
+git push
+
+git status debería mostrar solo ia.txt. Si ha ido bien, la M desaparece y verás el commit en GitHub. Como el repositorio es público, no pegues nunca en ia.txt tu token ghp_....
+
+Préparame una hoja de ruta detallada con las cosas a hacer y dónde revisarlas en la teoría. No me des las cosas mascadas ni hechas, hazme pensar por mí misma como hasta ahora y ten en cuenta lo que prohíbe la profesora
+
+Planning the document's outline and references.
+
+Te preparo la hoja de ruta como documento, con casillas para ir marcando.
+
+Hoja de ruta: Mi Watchlist
+Claude Docs
+·Solo tú
+
+Aquí tienes la Hoja de ruta: Mi Watchlist. El esquema ya está y ahora relleno los bloques.
+
+Ya tienes lista la Hoja de ruta: Mi Watchlist, con casillas para ir marcando. Son seis bloques en orden de prioridad, sin nada de código. Cada uno te dice qué tiene que pasar, dónde repasarlo y qué preguntas contestarte antes de escribir. Al final hay una tabla de dónde mirar si algo falla y una lista para antes de entregar.
+
+Hoja de ruta: Mi Watchlist
+23 dic 2026 · @Fernando
+Punto de partida
+El montaje está hecho y obtenerJSON ya pide datos y comprueba respuesta.ok. El siguiente paso es que acepte opciones.
+Esta hoja no lleva código. Cada bloque dice qué tiene que pasar, dónde repasarlo y qué preguntas contestarte antes de escribir.
+Cómo trabajar cada bloque
+1.  Lee las preguntas y contéstalas con palabras.
+2.  Repasa solo lo que no sepas contestar.
+3.  Escribe un paso, pruébalo en el navegador y pasa al siguiente.
+4.  Si te atascas, mira el dato real en la consola antes de cambiar nada.
+5.  Al acabar: commit con un mensaje que diga qué hiciste, y la conversación pegada en ia.txt.
+Para retomarlo el domingo
+[ ] Abre la carpeta mi-watchlist en VS Code y arranca el servidor en un terminal
+[ ] Ten abiertos «Apuntes U9: AJAX» y tu buscador de personas
+[ ] Empieza por el bloque 1
+Pregunta abierta: ¿qué día se entrega? Si no da tiempo a todo, los bloques van en orden de prioridad.
+Bloque 1. Cimientos y tendencias (0,75 puntos)
+Qué tiene que pasar
+[ ] obtenerJSON recibe también las opciones y se las pasa a fetch
+[ ] Una función aparte pide las tendencias y, de momento, las muestra por consola
+[ ] Hay dos secciones, Explorar y Mi lista, y el menú enseña una y oculta la otra
+[ ] Una clase tuya representa cada título y sabe dar su póster y crear su tarjeta
+[ ] Las tarjetas muestran póster, título, año y nota media
+[ ] «Cargar más» añade la página siguiente debajo, sin borrar lo anterior
+[ ] Se ve un aviso mientras carga y un mensaje en la página si falla
+Dónde repasarlo
+Qué necesitas	Dónde está
+Opciones de fetch, respuesta.ok, imágenes que llegan como dirección	Apuntes U9: AJAX
+async, await, try/catch	Apuntes U8: Programación asíncrona
+Clases, constructor, métodos y this	Apuntes U6 y tu mini práctica de la biblioteca
+Crear elementos y meterlos en la página	Apuntes DOM: buscar y modificar elementos
+map y forEach	Arrays: conceptos clave, y la conversación del 23 de diciembre
+Mostrar y ocultar con hidden	Pistas del enunciado
+Piensa antes de escribir
+• ¿En qué nivel de la respuesta de TMDB están los títulos?
+• Películas y series no llaman igual al título ni a la fecha. ¿Dónde te conviene resolverlo para hacerlo una sola vez?
+• ¿Qué pasa con el año si la fecha llega vacía? ¿Y si no hay póster?
+• ¿Quién recuerda por qué página vas? ¿Esa variable puede vivir dentro de la función?
+• ¿Qué diferencia hay entre añadir tarjetas y sustituir todo el contenido?
+Está hecho cuando ves las tendencias, cargas dos páginas más y, si estropeas la clave a propósito, aparece un mensaje en la página.
+Bloque 2. Ficha y añadir a mi lista (2 puntos)
+Qué tiene que pasar
+[ ] Al pulsar una tarjeta se abre su ficha: sinopsis, géneros y duración o temporadas
+[ ] La ficha muestra los 5 primeros actores y las plataformas de España
+[ ] Las tres peticiones de la ficha salen a la vez
+[ ] «Añadir» pregunta a tu servidor si el título ya está y, si no, lo guarda como «pendiente»
+[ ] Hay un aviso si se ha añadido y otro si ha fallado
+[ ] La ficha enseña el estado y tu puntuación si el título está en tu lista
+[ ] Las tarjetas de Explorar indican «En mi lista» cuando toca
+Dónde repasarlo
+Qué necesitas	Dónde está
+Promise.all	Apuntes U8, y tu práctica de la tienda online
+Promise.all con peticiones	Apuntes U9: AJAX
+POST: método, cabeceras y cuerpo	Apuntes U9: AJAX, el formulario con POST paso a paso
+Parámetros en la URL	Apuntes U9: AJAX, /cosas, /cosas/3 y ?campo=valor
+Convertir a JSON	Apuntes U6, parte de JSON
+Eventos en elementos creados por ti	Apuntes U5: Eventos
+Valores vacíos	Valores vacíos: null, undefined, ‘’ y 0
+Piensa antes de escribir
+• ¿Qué dos datos necesitas de la tarjeta para saber qué ficha pedir?
+• Si de tres peticiones a la vez falla una, ¿qué ocurre con las otras dos?
+• ¿Qué ves en la consola cuando un título no está en ninguna plataforma en España?
+• Cuando preguntas al servidor por un título que no tienes, ¿qué devuelve exactamente? ¿Cómo sabes que está vacío?
+• ¿Pueden una película y una serie tener el mismo número en TMDB? Entonces, ¿basta con mirar tmdbId?
+• ¿Qué campos del ejemplo de db.json pones tú y cuál pone el servidor?
+Está hecho cuando añades un título, lo ves en http://localhost:3000/watchlist y al intentarlo otra vez te avisa.
+Bloque 3. Mi lista (2 puntos)
+Ve en este orden, porque cada paso se apoya en el anterior.
+Qué tiene que pasar
+[ ] GET: se ven los títulos de tu lista
+[ ] El filtro por estado hace una petición nueva y el servidor devuelve solo esos
+[ ] Se puede ordenar por título, fecha y puntuación
+[ ] DELETE: «Quitar» pide confirmación en la propia página y luego borra
+[ ] PATCH: cambiar estado o puntuación se guarda en el momento, sin volver a pedir la lista
+[ ] PUT: «Editar» abre un formulario y envía el elemento completo
+Dónde repasarlo
+Qué necesitas	Dónde está
+PATCH y DELETE	Apuntes U9: AJAX
+PUT	Tabla de rutas del enunciado: compárala con PATCH
+Filtrar con ?campo=valor	Apuntes U9, y la tabla de rutas del enunciado
+Ordenar un array de objetos	Arrays: conceptos clave
+Formularios, submit y preventDefault	Apuntes U5: Eventos
+Listeners que se acumulan al repintar	Tus correcciones de la Copa Pixel
+Piensa antes de escribir
+• PUT sustituye el elemento entero. ¿Qué pasa con los campos que no envíes?
+• Lo que lees de un formulario siempre es texto. ¿De qué tipo es puntuacion en db.json?
+• Si dejan la puntuación vacía, ¿qué valor hay que guardar? ¿Y qué te da convertir un texto vacío a número?
+• Tras un PATCH, ¿qué tienes que actualizar: la página, tu objeto o los dos?
+• ¿Cómo quedan ordenados los títulos sin puntuación?
+• La confirmación va en la propia página. ¿Vale entonces la ventana confirm del navegador?
+Está hecho cuando haces cada operación, recargas la página y el cambio sigue ahí.
+Bloque 4. Buscador (0,75 puntos)
+Qué tiene que pasar
+[ ] Busca solo, medio segundo después de dejar de escribir
+[ ] No salen personas
+[ ] Si no hay resultados, lo dice
+[ ] Al vaciarlo vuelven las tendencias
+Dónde repasarlo: Apuntes U7 para setTimeout y clearTimeout, Apuntes U5 para el evento que salta al escribir y Arrays: conceptos clave para quedarte solo con algunos elementos.
+Piensa antes de escribir
+• Para cancelar un temporizador necesitas su identificador. ¿Dónde lo guardas para que siga existiendo en la siguiente tecla?
+• ¿Qué pasa si escriben solo espacios? ¿Y un título con &?
+• Mientras hay una búsqueda, ¿qué debería cargar «Cargar más»?
+• ¿Puedes reutilizar la función que pinta las tarjetas del bloque 1?
+Está hecho cuando escribes una palabra seguida y en la pestaña Red aparece una sola petición.
+Bloque 5. Preferencias (0,5 puntos)
+Qué tiene que pasar
+[ ] Se cambia entre tema claro y oscuro
+[ ] Al cerrar y abrir el navegador se mantienen el tema y la última sección
+Dónde repasarlo: Apuntes U7, localStorage frente a sessionStorage. Para el tema, Apuntes DOM.
+Piensa antes de escribir
+• ¿Cuál de los dos almacenes sobrevive a cerrar el navegador?
+• ¿Qué devuelve la primera vez, cuando aún no hay nada guardado?
+• ¿En qué momento lo lees y en cuál lo guardas?
+Bloque 6. Tu funcionalidad y el README (1 punto)
+Qué tiene que pasar
+[ ] Una idea tuya que no esté en el enunciado, con al menos una petición a TMDB o a tu servidor
+[ ] El README explica qué hace, cómo se usa y qué no funciona o está a medias
+Para encontrar la idea
+• ¿Qué echas de menos tú cuando no sabes qué ver?
+• ¿Qué datos de tu lista ya tienes y no aprovechas?
+• ¿Puedes explicarla en una frase y hacerla con lo que ya sabes? Si no, hazla más pequeña.
+Si algo falla, dónde mirar
 
