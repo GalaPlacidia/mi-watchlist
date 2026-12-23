@@ -1,2 +1,448 @@
-Pega aquí, una detrás de otra, todas las conversaciones completas que tengas con la IA durante el proyecto.
+========================================
+Conversación con Claude — 17/12/2026
+Proyecto "Mi Watchlist" · DWEC 2º DAW
+========================================
+
+ESPE:
+[adjunta Proyecto_Watchlist.pdf]
+Éste es el proyecto hazme una ruta de trabajo comprueba qué cosas necesito
+repasar, hazme primero un repaso de estas cosas antes de que me ponga con
+el proyecto
+
+CLAUDE:
+He leído el enunciado entero. Te hago el diagnóstico y luego empezamos el repaso.
+
+LO QUE YA TIENES
+Esto lo has trabajado y lo vas a reutilizar casi tal cual:
+- fetch con async/await, respuesta.ok y try/catch — la pista 1 del enunciado es
+  literalmente tu obtenerJSON del buscador de personas
+- POST con headers y JSON.stringify
+- Montar URLs con parámetros (?results=6&gender=... → ?api_key=...&language=es-ES&page=2)
+- Formularios con submit y preventDefault
+- localStorage para el tema y la sección
+- Mensajes de «Cargando…» y botones deshabilitados
+- Clases con constructor y métodos
+El buscador de personas de la semana pasada es, estructuralmente, el apartado 1
+y 2 de este proyecto. Ya lo has hecho una vez.
+
+LO QUE NECESITAS REPASAR
+Cosas que diste pero que aquí vuelven con una vuelta de tuerca:
+- Promise.all → Apartado 3: ficha, reparto y plataformas «se piden a la vez».
+  Lo diste en U8 pero no lo has usado nunca con fetch de verdad.
+- Clases con métodos que pintan → Pista final: new ElementoLista(d).
+  El this dentro de callbacks es tu fallo histórico.
+- .map() → datos.map((d) => new ElementoLista(d)).
+  Tú usas forEach para todo; aquí hace falta el que devuelve.
+- Listeners en elementos creados → Cada tarjeta tiene botones.
+  Tu fallo de la Copa Pixel: listeners que se acumulan al repintar.
+- Temporizadores → Apartado 2: espera de medio segundo.
+  Sabes setTimeout, pero el patrón de cancelar y reprogramar es nuevo.
+- Respuestas anidadas → TMDB devuelve {page, results: [...]}.
+  Tu fallo de pedirle al contenedor las propiedades del contenido.
+
+LO QUE ES NUEVO DEL TODO
+- PUT, PATCH y DELETE. Solo has hecho POST. Son tres métodos más, con reglas
+  distintas sobre qué mandas en el body.
+- json-server y npm. Montar un servidor en tu ordenador desde el terminal.
+  Nada de JavaScript, pero si no arranca no puedes probar nada.
+- Filtrar pidiéndoselo al servidor (?estado=viendo) en vez de filtrar el array
+  en el navegador. Es un cambio de mentalidad.
+- Mostrar y ocultar secciones con hidden en vez de cambiar de página.
+
+DOS AVISOS DE ENTREGA, ANTES DE QUE SE TE PASEN
+1. El ia.txt. Tienes que pegar todas tus conversaciones conmigo sobre el
+proyecto, enteras, una detrás de otra. No resta nota; esconderlo sí, y mucho.
+Empieza el archivo hoy y ve pegando cada sesión según la acabes, porque si lo
+dejas para el final vas a perder conversaciones.
+Y una cosa que te tranquilizará: la forma en que trabajamos tú y yo es justo la
+que permite el enunciado. Tú escribes el código y yo te señalo qué falla. Lo que
+prohíbe es que yo te lo escriba.
+2. Los commits valen el 15%. «Commits frecuentes y claros» y «uno o dos commits
+enormes al final no». Tú entregas subiendo los archivos con Upload files, y cada
+subida es un commit — pero tienes que hacer una por sesión de trabajo, con un
+mensaje que diga qué hiciste, no todo de golpe el último día. Cambia el texto del
+campo «Commit changes» cada vez: «Añade las tendencias con tarjetas», no «cambios».
+
+RUTA DE TRABAJO
+El orden del enunciado no es el mejor orden para construirlo. Yo iría así:
+Fase 0 — Montaje (antes de escribir JS): Clave de TMDB, kit descargado,
+npm install, npm run servidor, y abrir http://localhost:3000/watchlist para ver
+que responde. Primer commit.
+Fase 1 — Los cimientos: La función obtenerJSON reutilizable (la tuya, adaptada
+para recibir opciones), las dos secciones con hidden, y el menú que cambia entre ellas.
+Fase 2 — Explorar y Buscar (apartados 1 y 2): Es tu buscador de personas con otra
+API. Las tarjetas, «Cargar más», y el buscador con espera.
+Fase 3 — La clase: ElementoLista con sus métodos. Hazla aquí, no al final: si la
+dejas para después tendrás que reescribir todo lo que ya pintaste.
+Fase 4 — Ficha (apartado 3): Aquí entra Promise.all.
+Fase 5 — Tu lista (apartados 4 y 5): POST, GET con filtros, PATCH, PUT, DELETE.
+Es la parte que más puntúa: 3 puntos de 7.
+Fase 6 — Preferencias y lo tuyo (apartados 6 y 7): Tema, sección recordada, tu
+funcionalidad propia, README.
+Si quieres te paso la ruta de trabajo como documento, con casillas para ir
+marcando las fases. Dime y lo preparo.
+
+
+ESPE:
+Ayúdame lo primero a montar el servidor, quiero tener lista la práctica, luego
+repaso contigo
+
+CLAUDE:
+Vamos. El orden importa: empieza por la clave de TMDB, porque hay que confirmar
+un email y eso puede tardar, y mientras llega montas el servidor.
+
+1. LA CLAVE DE TMDB (ponlo en marcha ya)
+- https://www.themoviedb.org → Join TMDB, cuenta gratuita.
+- Confirma el email que te llega. Sin eso no te deja pedir la clave.
+- Dentro, arriba a la derecha en tu avatar → Settings (Ajustes) → en el menú de
+  la izquierda, API.
+- Pide una clave de tipo Developer.
+- Te sale un formulario. Pon que es un proyecto educativo. En «Type of use» elige
+  Education, y donde pide URL de la aplicación puedes poner la de tu GitHub Pages
+  o http://localhost:3000. No pasa nada por aproximar.
+- Cuando te la den, copia la API Key (v3 auth). Es una cadena larga de letras y números.
+
+2. ¿TIENES NODE?
+Abre un terminal y escribe:  node -v
+Si te responde algo como v20.11.0, perfecto. Si te dice que el comando no se
+reconoce, ve a https://nodejs.org y descarga la versión LTS. Y cierra y vuelve a
+abrir el terminal después.
+
+3. EL KIT
+- Descarga el kit del aula virtual y descomprímelo.
+- Déjalo en un sitio sensato. Sin tildes ni espacios raros en la ruta.
+- Visual Studio Code → Archivo → Abrir carpeta → elige la carpeta del kit.
+Tiene que ser «Abrir carpeta», no «Abrir archivo».
+
+4. ARRANCAR EL SERVIDOR
+Terminal → Nuevo terminal. Comprueba que estás donde debes con dir (Windows).
+Tienes que ver package.json en la lista.
+  npm install
+  npm run servidor
+
+5. COMPROBAR QUE FUNCIONA
+Abre http://localhost:3000/watchlist. Tienes que ver el JSON con El club de la lucha.
+Deja ese terminal abierto. Mientras esté abierto, el servidor funciona.
+
+SI ALGO FALLA
+- 'node' no se reconoce → Node no instalado, o no cerraste el terminal
+- ENOENT: no such file or directory, open 'package.json' → El terminal no está en
+  la carpeta del kit
+- EADDRINUSE: address already in use :::3000 → Ya tienes otro servidor en ese puerto
+- El navegador no carga localhost:3000 → El terminal se cerró o el servidor no arrancó
+- npm install da errores de permisos → En Windows, abre el terminal como administrador
+
+Y ANTES DE PONERTE A PROGRAMAR
+Abre el ia.txt ahora y pega esta conversación.
+Haz el primer commit. Sube el kit tal cual a un repositorio nuevo, con el mensaje
+«Kit de inicio del proyecto».
+
+
+ESPE:
+[cita el párrafo del formulario de TMDB]
+ups aquí he puesto la web de watchlist con /nombredeusuario eso me va a fastidiar
+la práctica?
+
+CLAUDE:
+No, tranquila. No te fastidia nada.
+Ese campo del formulario es solo informativo: TMDB lo usa para saber quién pide
+claves y para qué. La clave v3 no está atada a ningún dominio. Funciona desde
+donde la uses: desde tu localhost, desde GitHub Pages, desde el ordenador de la
+profesora.
+No es como otros servicios que sí restringen por dominio y te dan un 403 si llamas
+desde otro sitio. Aquí no.
+Si aun así te quedas más tranquila cambiándolo, puedes editarlo en Settings → API.
+Pero no hace falta.
+
+
+ESPE:
+[captura de pantalla del terminal mostrando "npm run servidor" y "Watching..."]
+no avanza :(
+
+CLAUDE:
+Está funcionando. Eso es exactamente lo que tiene que salir.
+Watching... significa que json-server está en marcha y vigilando tu db.json. El
+terminal no te devuelve el cursor porque el servidor no termina: se queda ahí
+ocupando esa ventana mientras esté vivo. Si te devolviera el prompt sería mala
+señal, querría decir que se ha apagado.
+Es distinto de npm install, que hace su trabajo y acaba. Un servidor no acaba: se
+queda escuchando.
+Abre el navegador y ve a http://localhost:3000/watchlist. Tienes que ver el JSON
+con El club de la lucha.
+A partir de ahora: ese terminal se queda abierto siempre. Si necesitas escribir
+otros comandos, abre un segundo terminal con el +. Para apagarlo: Ctrl+C.
+Un aviso para más adelante: tienes el proyecto dentro de OneDrive. Funciona, pero
+OneDrive intenta sincronizar las miles de carpetitas de node_modules y a veces da
+errores raros de archivos bloqueados.
+
+
+ESPE:
+Sí, lo veo
+
+CLAUDE:
+Perfecto. Fase 0 casi hecha. Te quedan tres cosas cortas:
+1. ¿Tienes ya la clave de TMDB? Pruébala sin escribir código: pega en el navegador
+https://api.themoviedb.org/3/trending/all/week?api_key=TU_CLAVE&language=es-ES
+Si ves un JSON lleno de películas, los dos servidores te responden.
+2. El ia.txt. Ábrelo y pega esta conversación desde el mensaje del PDF.
+3. El primer commit. Sube el kit tal cual a un repositorio nuevo (público),
+mensaje «Kit de inicio del proyecto». Y ya de paso activa Pages.
+
+
+ESPE:
+ayúdame a hacer el primer commit
+
+CLAUDE:
+Te enseño a hacerlo desde VS Code en vez de subir archivos a mano. En este
+proyecto los commits valen el 15% y vas a hacer muchos.
+1. ¿Tienes git?  git --version
+   Si no, descárgalo de https://git-scm.com/download/win y reabre VS Code.
+2. Comprueba el .gitignore. Tiene que poner node_modules dentro. node_modules
+   tiene miles de archivos y no debe subirse nunca.
+3. Inicializar: icono de la bifurcación (Control de código fuente, Ctrl+Shift+G)
+   → Inicializar repositorio.
+   Si ves cientos de archivos de node_modules, el .gitignore no está bien.
+4. El commit: escribe el mensaje «Kit de inicio del proyecto» → Confirmar.
+   Si te pide identificarte:
+     git config --global user.name "Espe"
+     git config --global user.email "el-email-de-tu-cuenta-de-github"
+5. Publicar: botón Publicar Branch → iniciar sesión en GitHub → nombre del
+   repositorio → Público. Si lo haces privado, GitHub Pages no funciona.
+6. Activar Pages: Settings → Pages → Deploy from a branch → main → / (root) → Save.
+Y a partir de ahora, cada sesión: Ctrl+Shift+G, mensaje, Confirmar, Sincronizar cambios.
+
+
+ESPE:
+[captura: panel Source Control con 197 cambios, archivos UD8_Practica_promesas.pdf,
+UD9_AJAX.pdf, 1.html, 1.js, 2.html, 2.js, entregable.js, index.html, .gitignore,
+y abajo "Ejercicios básicos js..." con rama main]
+PASO 3 AYÚDAME CON ELLO
+
+CLAUDE:
+Para. No le des a Confirmar todavía, que estás a punto de meter todo el curso en
+el repositorio equivocado.
+Mira tu captura: pone 197 cambios, y los archivos son UD8_Practica_promesas.pdf,
+1.html, 2.js, entregable.js… Eso no es el proyecto Watchlist, son tus ejercicios
+de todo el módulo. Y abajo pone «Ejercicios básicos js…» con el iconito de nube.
+Ese es un repositorio tuyo que ya existía de antes.
+Conclusión: VS Code no tiene abierta la carpeta mi-watchlist, sino una carpeta de
+más arriba que ya era un repositorio.
+Cómo se arregla: Archivo → Abrir carpeta → navega hasta exactamente
+C:\Users\espej\OneDrive\Documentos\FP\4 AÑO\entorno cliente\entregable_diciembre\mi-watchlist
+Entra dentro y pulsa Seleccionar carpeta.
+Al cambiar de carpeta se cierra el terminal, así que el servidor se apaga.
+Comprueba el número antes de confirmar. Esa cifra es tu semáforo.
+
+
+ESPE:
+[captura: Explorador de VS Code mostrando mi-watchlist con css, js/app.js,
+node_modules, .gitignore, db.json, ia.txt, index.html, package-lock.json,
+package.json, README.md — y el icono de Source Control sigue marcando 197]
+Pero lo de abrir carpeta sí lo he hecho antes mira:
+
+CLAUDE:
+Tienes razón, la carpeta está bien abierta. Ese paso lo hiciste bien.
+Pero fíjate en el icono de la bifurcación: sigue poniendo 197.
+POR QUÉ: Git no mira solo la carpeta que abres: va subiendo hacia arriba buscando
+una carpeta .git. Si la encuentra en cualquier carpeta madre, usa ese repositorio.
+Tu mi-watchlist está dentro de ...\FP\4 AÑO\entorno cliente\entregable_diciembre\
+y en alguno de esos escalones de más arriba tienes el repositorio «Ejercicios
+básicos js».
+Compruébalo:  git rev-parse --show-toplevel
+LA SOLUCIÓN: sacar la carpeta de ahí. Los repositorios no se pueden anidar bien.
+Y de paso te quitas el OneDrive sincronizando node_modules, y la Ñ y los espacios
+de «4 AÑO» y «entorno cliente».
+Pasos: Ctrl+C para parar el servidor. Cierra VS Code. Borra node_modules. Mueve
+mi-watchlist a C:\Users\espej\proyectos\mi-watchlist. Abre esa carpeta en VS Code.
+npm install, npm run servidor. Ctrl+Shift+G → tiene que salir una lista de 8 o 9
+archivos, no 197.
+
+
+ESPE:
+qué pasa si no he borrado la carpeta de node_modules?
+
+CLAUDE:
+Nada grave. Solo que la mudanza va mucho más lenta: node_modules tiene miles de
+archivos diminutos, y Windows (más aún con OneDrive detrás) los copia uno a uno.
+Si ya se ha movido y ha terminado, sáltate el npm install y ve directa a
+npm run servidor. Los paquetes ya están ahí.
+Donde sí puede dar la lata:
+- «El nombre del archivo es demasiado largo» — dentro de node_modules hay rutas
+  larguísimas y Windows tiene un límite
+- «El archivo está en uso» — si no paraste el servidor antes de mover
+Si pasa cualquiera de los dos: cancela, borra node_modules, mueve el resto y haz
+npm install en el destino.
+Y quédate con esto: node_modules es desechable. Se regenera entera con npm install
+a partir de package.json. Por eso va en el .gitignore y nunca se sube: no es tu
+código, son las piezas de otros que tu proyecto usa.
+
+
+ESPE:
+Vale, a ver acabo de pegar la carpeta en usuarios espej ahora sigue desde ahí
+
+CLAUDE:
+Bien. La ruta ahora es C:\Users\espej\mi-watchlist, fuera de OneDrive y fuera del
+repositorio viejo. Perfecta.
+1. Abre la carpeta nueva: Archivo → Abrir carpeta.
+2. Comprueba que git ya no ve nada:  git rev-parse --show-toplevel
+   Ahora tiene que darte un error diciendo que no es un repositorio git.
+3. Arranca el servidor: npm run servidor (o npm install primero).
+4. Segundo terminal con el + y Ctrl+Shift+G → Inicializar repositorio.
+   Tienen que salir unos 8 o 9 archivos.
+5. El commit: mensaje «Kit de inicio del proyecto» → Confirmar.
+6. Publicar Branch → GitHub → Público.
+Una cosa importante: si has pegado la carpeta, la original sigue en
+entregable_diciembre. Bórrala, o algún día abrirás la vieja por error.
+
+
+ESPE:
+[captura del terminal:
+ PS C:\Users\espej\Documents\mi-watchlist> git rev-parse --show-toplevel
+ fatal: not a git repository (or any of the parent directories): .git]
+
+CLAUDE:
+Perfecto. Ese fatal: not a git repository es justo lo que buscábamos: ya no hay
+ningún repositorio por encima. Y la ruta C:\Users\espej\Documents\mi-watchlist
+está fuera de OneDrive.
+1. npm run servidor. Comprueba http://localhost:3000/watchlist.
+2. Abre un segundo terminal con el +.
+3. Ctrl+Shift+G → Inicializar repositorio.
+
+
+ESPE:
+control shift no me va, dame la orden manual
+
+CLAUDE:
+Ese panel también se abre con el icono de la bifurcación en la barra izquierda.
+Pero si lo prefieres por terminal, aquí van las órdenes. Hazlo en un terminal
+nuevo, no en el del servidor.
+1. Crear el repositorio:  git init
+2. Mirar qué va a entrar:  git status
+   Tienen que salir unos pocos archivos: css/, js/, .gitignore, db.json, ia.txt,
+   index.html, package.json, package-lock.json, README.md.
+   Si ves node_modules/ en esa lista, para.
+3. Añadir y confirmar:
+     git add .
+     git commit -m "Kit de inicio del proyecto"
+   El punto del git add . significa «todo lo que hay aquí». El -m es el mensaje.
+   Si no sabe quién eres:
+     git config --global user.name "Espe"
+     git config --global user.email "tu-email-de-github"
+4. Crear el repositorio en GitHub: github.com → + → New repository.
+   Nombre mi-watchlist, Public, sin marcar nada de README ni .gitignore ni licencia.
+5. Conectar y subir:
+     git remote add origin https://github.com/GalaPlacidia/mi-watchlist.git
+     git branch -M main
+     git push -u origin main
+   Aquí sí lleva el .git al final, porque esta dirección es para conectar desde la
+   terminal. La que entregas a la profesora sigue siendo sin .git.
+6. A partir de ahora, cada sesión:
+     git add .
+     git commit -m "Añade las tarjetas de tendencias"
+     git push
+
+
+ESPE:
+[captura del terminal con: git remote add origin https://github.com/GalaPlacidia/
+mi-watchlist.git … supported for Git operations.
+fatal: Authentication failed for 'https://github.com/GalaPlacidia/mi-watchlist.git/']
+cómo sé que está hecho bien? Puedo verlo en github?
+
+CLAUDE:
+Sí, puedes verlo, y te adelanto la respuesta: todavía no está subido. El push ha
+fallado.
+CÓMO COMPROBARLO TÚ
+En tu ordenador:  git log --oneline
+Si sale una línea con un código y tu mensaje, el commit está hecho.
+En GitHub: abre https://github.com/GalaPlacidia/mi-watchlist. Si ves «Quick setup»
+y ningún archivo, está vacío.
+Esa es la diferencia entre commit y push. El commit guarda en tu ordenador; el
+push lo manda a GitHub.
+POR QUÉ HA FALLADO
+Te habrá pedido usuario y contraseña, y le has puesto la contraseña de tu cuenta.
+GitHub ya no las acepta desde 2021. Hay que usar un token.
+CÓMO ARREGLARLO
+Avatar → Settings → Developer settings → Personal access tokens → Tokens (classic)
+→ Generate new token (classic). Note: «mi portatil». Expiration: 90 days. Marca la
+casilla repo. Generate token. Copia la cadena que empieza por ghp_ (al salir de esa
+página no la vuelves a ver).
+Luego:  git push -u origin main
+Username: GalaPlacidia. Password: pega el token, no tu contraseña. Al pegarlo no
+verás nada, es normal.
+Alternativa sin tokens: en VS Code, el icono de la personita abajo a la izquierda
+→ Iniciar sesión en GitHub.
+
+
+ESPE:
+[captura: git log --oneline → 6f62071 (HEAD -> main) iniciando proyecto]
+
+CLAUDE:
+Eso es exactamente lo que queríamos ver.
+- 6f62071 — el identificador de tu commit
+- HEAD -> main — estás en la rama main
+- iniciando proyecto — tu mensaje
+El commit está hecho y guardado en tu ordenador. Lo único que falta es mandarlo
+a GitHub. Sigue con el token.
+
+
+ESPE:
+no veo el repositorio... 😞
+
+CLAUDE:
+No te agobies, esto casi seguro es una tontería.
+Sospecho que el repositorio no llegó a crearse en GitHub. El git remote add origin
+no lo crea: solo apunta a una dirección. Si esa dirección no existe, GitHub responde
+con un error que git te enseña como «Authentication failed», aunque el problema sea otro.
+Compruébalo: https://github.com/GalaPlacidia?tab=repositories
+¿Aparece mi-watchlist ahí?
+Si no aparece, créalo: github.com → + → New repository → mi-watchlist → Public →
+sin marcar nada → Create repository. Y luego git push -u origin main.
+Comprueba también la dirección:  git remote -v
+Si ves una errata: git remote set-url origin https://github.com/GalaPlacidia/mi-watchlist.git
+Tu trabajo está a salvo: el commit está hecho en tu ordenador.
+
+
+ESPE:
+Sí que sale
+
+CLAUDE:
+Bien, entonces el repositorio existe y el problema es solo la identificación.
+Hazme esto y pégame lo que salga:  git push -u origin main
+Fíjate sobre todo en si te pide usuario y contraseña o no.
+SI NO TE PIDE NADA Y FALLA: Windows se ha guardado las credenciales malas del
+primer intento. Menú Inicio → «Administrador de credenciales» → Credenciales de
+Windows → busca git:https://github.com → Quitar. Y repite el push.
+SI TE PIDE USUARIO Y CONTRASEÑA: Usuario GalaPlacidia, contraseña el token que
+empieza por ghp_.
+Si se te hace bola: VS Code, icono de la personita abajo a la izquierda → Iniciar
+sesión en GitHub.
+
+
+ESPE:
+[captura: git push -u origin main → branch 'main' set up to track 'origin/main'.
+git push -u origin main → branch 'main' set up to track 'origin/main'. Everything up-to-date]
+Creo que va bien, ya he creado el token
+
+CLAUDE:
+Ya está. Everything up-to-date significa que no queda nada por subir: todo llegó
+a GitHub.
+Compruébalo en https://github.com/GalaPlacidia/mi-watchlist. Tienes que ver
+index.html, db.json, package.json, las carpetas css y js… y arriba un «1 commit».
+A partir de ahora, cada vez que acabes un rato de trabajo:
+  git add .
+  git commit -m "lo que hayas hecho"
+  git push
+TE QUEDAN TRES COSAS DE CINCO MINUTOS
+1. Activa Pages. Settings → Pages → Deploy from a branch → main → / (root) → Save.
+2. Borra la carpeta vieja que quedó en entregable_diciembre.
+3. Abre el ia.txt y pega esta conversación.
+Llevas hora y media con el montaje, y eso desanima porque no has escrito ni una
+línea de JavaScript. Pero esto solo se hace una vez.
+Remátalo con las tres cosas cortas de antes (Pages, borrar la carpeta vieja, pegar
+la conversación en ia.txt) y nos ponemos con el repaso.
+
+
+
+
+
 
