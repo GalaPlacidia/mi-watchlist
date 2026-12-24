@@ -692,3 +692,130 @@ Para comprobarlo: en F12 → Red, pulsa el botón y mira la dirección de cada p
 
 Cuando funcione, haz un commit: «Muestra las tendencias y carga más páginas». Después vemos el try/catch y el aviso de «Cargando…». ¿Qué nombres has encontrado en las series?
 
+---
+
+Recuérdame cómo funcionan las imágenes, frente atítulo sé que no va con textContent
+
+Exacto: textContent es para elementos que llevan texto dentro. Una imagen no tiene nada dentro. Es una etiqueta que apunta a una dirección, y esa dirección va en su propiedad src.
+
+Los pasos, en palabras:
+
+Crea un elemento img, igual que creas el li.
+Dale la dirección en src.
+Ponle un texto en alt, por ejemplo el título. Es lo que se lee si la imagen no carga.
+Mete la imagen dentro del li.
+
+La dirección hay que montarla. TMDB solo te da el final, en poster_path (algo como /abc123.jpg). El principio te lo da el enunciado: https://image.tmdb.org/t/p/ y detrás el ancho, por ejemplo w342. Únelo con una plantilla de comillas invertidas, como hiciste con url. Mira si poster_path ya trae la barra /, para no ponerla dos veces.
+
+Dos trampas:
+
+textContent borra todo lo que haya dentro. Si metes la imagen en el li y después le pones textContent al li, la imagen desaparece. Lo más limpio es que el título vaya en su propio elemento, y que el li solo sea la caja que contiene la imagen y el texto.
+Algunos títulos no tienen póster: poster_path llega como null. ¿Qué dirección saldría si pegas null al final? Tendrás que comprobarlo antes y usar una imagen por defecto. Puede ser un archivo tuyo dentro del proyecto.
+
+Para comprobarlo: si sale el icono de imagen rota, haz clic derecho sobre ella → Inspeccionar, copia el src y ábrelo en otra pestaña. Así ves qué dirección se ha formado de verdad.
+
+Dónde repasarlo: «Apuntes U9: AJAX», en la parte de las imágenes, y tu buscador de personas, donde ya hiciste esto con las fotos. La única diferencia es que allí la dirección venía entera.
+
+Inténtalo primero con las películas y pégame cómo te queda.
+
+const API_KEY = '6b1b4ac247755384efc09d15ec620ad3';
+const TMDB = 'https://api.themoviedb.org/3';
+let url = `${TMDB}/trending/all/week?api_key=${API_KEY}&language=es-ES`;
+
+let tendencias = document.getElementById('tendencias');
+let cargarMas = document.getElementById('cargarMas');
+let contador = 1;
+
+async function obtenerJSON(url) {
+  const respuesta = await fetch(url);
+  if (!respuesta.ok) {
+    throw new Error(`Error HTTP ${respuesta.status}`);
+  }
+  return respuesta.json();
+}
+
+async function mostrarTendencias() {
+  let rta = await obtenerJSON(url);
+  console.log(rta);
+  rta.results.forEach((tendencia) => {
+    let li = document.createElement('li');
+    let imag = document.createElement('img');
+    imag.src = `https://image.tmdb.org/t/p/w342${tendencia.poster_path}`;
+    if (tendencia.media_type == 'movie') {
+      li.textContent =
+        'Título: ' +
+        tendencia.title +
+        ' Año: ' +
+        tendencia.release_date +
+        ' Nota media: ' +
+        tendencia.vote_average;
+      li.innerHTML += imag.src;
+    } else if (tendencia.media_type == 'tv') {
+      li.textContent =
+        'Título: ' +
+        tendencia.name +
+        ' Año: ' +
+        tendencia.first_air_date +
+        ' Nota media: ' +
+        tendencia.vote_average;
+    }
+
+    tendencias.append(li);
+  });
+}
+
+mostrarTendencias();
+
+cargarMas.addEventListener('click', () => {
+  contador++;
+  url = `${TMDB}/trending/all/week?api_key=${API_KEY}&language=es-ES&page=${contador}`;
+
+  mostrarTendencias();
+});
+
+por qué me sale el http y no la imagen? está bien constuido, es por usar innerHTML?
+
+La dirección está bien construida, sí. Y no es culpa de innerHTML: es lo que le estás dando.
+
+Mira la línea li.innerHTML += imag.src. imag es la imagen, el elemento entero, pero imag.src es solo su dirección, un texto. Así que le dices al li «añade este texto», y eso hace: escribir el http.
+
+La imagen de verdad la creaste con createElement y le pusiste su src, pero no la has metido en ningún sitio. Existe en memoria y nadie la ve.
+
+Ya sabes hacerlo, porque lo haces unas líneas más abajo: ¿cómo metes el li dentro de tendencias? Con la imagen y el li es lo mismo. Hazlo después del textContent, que si no la borra.
+
+Cuando se vea, mira esto:
+
+Las series no tendrán póster, porque lo añades solo en la rama de movie. Pregúntate qué cambia de verdad entre las dos ramas. El póster y la nota se llaman igual en ambas, así que ¿hace falta que estén dentro del if? Lo que es común puede ir una sola vez, fuera.
+Falta el alt de la imagen.
+Falta el caso sin póster, cuando poster_path es null.
+El enunciado pide el año, y tú muestras la fecha entera. ¿Cómo te quedarías solo con los cuatro primeros caracteres de un texto?
+
+Lo que ya está resuelto: los nombres de las series son correctos y «Cargar más» está bien montado. Has pasado url a let, has añadido page y la reconstruyes después de subir el contador, que era la pregunta que te dejé.
+
+Empieza solo por la imagen. Cuando la veas, haz el commit y sigue con la lista de una en una. ¿Te sale?
+
+Es que me has confundido antes cuando me has dicho que metiera la imagen en el li. Entonces no es eso, sino que creo dos elementos distintos y los meto como hijos al padre.
+
+Perdona, lo expliqué mal. Y sí, lo has entendido bien: creas dos elementos distintos y los metes como hijos del padre. Cuando te decía «mete la imagen en el li» quería decir eso mismo, porque el li es el padre.
+
+Queda así:
+
+ul (tendencias)
+└── li              ← el padre: una tarjeta
+    ├── img         ← hijo 1: el póster
+    └── texto       ← hijo 2: título, año y nota
+
+Los pasos, en orden:
+
+Creas el li, que será solo la caja.
+Creas la imagen y le pones su src.
+Creas otro elemento para el texto, por ejemplo un p, y le pones a él el textContent, no al li.
+Metes los dos en el li.
+Metes el li en tendencias, como ya haces.
+
+Así, además, desaparece el problema de que textContent borre la imagen: el texto va en su propio elemento y ya no toca al li.
+
+La confusión de antes estaba en qué metías: imag es el elemento, y imag.src es solo el texto de su dirección. Al padre se le mete el elemento.
+
+Pruébalo y pégamelo.
+

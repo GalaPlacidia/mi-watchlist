@@ -19,6 +19,9 @@ async function mostrarTendencias() {
   console.log(rta);
   rta.results.forEach((tendencia) => {
     let li = document.createElement('li');
+    let imag = document.createElement('img');
+    //ME FALTA LO DE NULL Y ELEGIR QUÉ IMAGEN PONGO
+    imag.src = `https://image.tmdb.org/t/p/w342${tendencia.poster_path}`;
     if (tendencia.media_type == 'movie') {
       li.textContent =
         'Título: ' +
@@ -38,6 +41,7 @@ async function mostrarTendencias() {
     }
 
     tendencias.append(li);
+    tendencias.append(imag);
   });
 }
 
