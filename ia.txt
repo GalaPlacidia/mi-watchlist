@@ -600,3 +600,80 @@ Para encontrar la idea
 • ¿Puedes explicarla en una frase y hacerla con lo que ya sabes? Si no, hazla más pequeña.
 Si algo falla, dónde mirar
 
+El primer push, el de app.js, sí se ha subido. El segundo, el de ia.txt, lo ha rechazado GitHub, pero no has perdido nada: el commit está guardado en tu ordenador.
+
+Por qué ha pasado. Viene de lo que te conté del email: ahora GitHub bloquea los push que enseñan tu correo privado, y tu git sigue firmando con él. Me faltó avisarte de que había que cambiar las dos cosas a la vez.
+
+Cómo se arregla:
+
+Entra en https://github.com/settings/emails y copia la dirección que termina en @users.noreply.github.com.
+Dile a git que firme con ella (pon la tuya entre las comillas):
+git config --global user.email "TU-DIRECCION-NOREPLY"
+Comprueba que ha cambiado. Tiene que salir la dirección nueva:
+git config user.email
+Vuelve a firmar el último commit, que se hizo con el correo antiguo:
+git commit --amend --reset-author --no-edit
+Súbelo:
+git push
+
+========================================
+Conversación con Claude — 24/12/2026
+Proyecto "Mi Watchlist" · DWEC 2º DAW
+========================================
+
+Uncaught (in promise) TypeError: rta.forEach is not a function
+    at mostrarTendencias (app.js:18:7)  
+
+const API_KEY = '6b1b4ac247755384efc09d15ec620ad3';
+const TMDB = 'https://api.themoviedb.org/3';
+const url = `${TMDB}/trending/all/week?api_key=${API_KEY}&language=es-ES`;
+
+let tendencias = document.getElementById('tendencias');
+let cargarMas = document.getElementById('cargarMas');
+
+async function obtenerJSON(url) {
+  const respuesta = await fetch(url);
+  if (!respuesta.ok) {
+    throw new Error(`Error HTTP ${respuesta.status}`);
+  }
+  return respuesta.json();
+}
+
+async function mostrarTendencias() {
+  let rta = await obtenerJSON(url);
+  rta.forEach((tendencia) => {
+    let li = document.createElement('li');
+    li.textContent =
+      'Título: ' +
+      rta.title +
+      ' Año: ' +
+      rta.release_date +
+      ' Nota media: ' +
+      rta.vote_average;
+    tendencias.append(li);
+  });
+}
+
+mostrarTendencias();
+
+Por qué me dice que no hay función? Es porque no he puesto try catch?
+
+No, no es por el try/catch. Con él verías el error de otra manera, pero seguiría fallando. Lo que sí te dice que falta es el Uncaught (in promise) del principio: hubo un error y nadie lo recogió. Ponlo después, cuando esto funcione.
+
+Qué significa el error. rta.forEach is not a function quiere decir: «a rta le has pedido forEach y no lo tiene». forEach es de los arrays, así que rta no es un array.
+
+Compruébalo tú. Antes del forEach, muestra rta por consola, recarga y despliégalo con la flechita:
+
+¿Empieza por { o por [?
+¿Dónde está la lista de películas?
+
+Es la misma forma que el ejercicio de ayer, el de Maus y Persépolis. Allí también había una caja por fuera, y me dijiste muy bien dónde estaban los títulos.
+
+Cuando lo arregles, te saldrá otro fallo: todos los li pondrán undefined. Mira dentro del forEach: en cada vuelta te llega un elemento, y tú mismo le has puesto nombre entre los paréntesis. ¿Lo estás usando al montar el texto? ¿A quién le estás pidiendo el título?
+
+Y después, un tercero: algunos títulos saldrán bien y otros seguirán en undefined. Ese no es un despiste tuyo. Despliega en la consola uno que falle, compáralo con uno que vaya bien y fíjate en cómo se llaman sus propiedades. El enunciado lo explica donde habla de media_type.
+
+Lo demás va bien: mostrarTendencias es async, usa await, llama a tu obtenerJSON y la ejecutas al final. Es justo la estructura que necesitabas.
+
+Ve de uno en uno, recargando entre cada cambio, y pégame cómo queda. ¿Qué has visto al desplegar rta?
+
