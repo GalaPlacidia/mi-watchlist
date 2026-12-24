@@ -677,3 +677,18 @@ Lo demás va bien: mostrarTendencias es async, usa await, llama a tu obtenerJSON
 
 Ve de uno en uno, recargando entre cada cambio, y pégame cómo queda. ¿Qué has visto al desplegar rta?
 
+---
+¿Cómo cargo más? Estoy usando contador pero no veo cómo tiene que ser la url para poder indicar que hay cambio de página. ¿Cómo puedo ver cómo puedo construir la url?
+
+Tu idea del contador es buena, solo falta conectarlo. En la tabla de rutas del enunciado, al lado de las tendencias pone «admite page». No lo ves en la URL porque es opcional: si no lo pones, TMDB te da la página 1. Lo tienes que añadir tú.
+
+Fíjate en cómo está puesto language en tu URL: qué lo separa del anterior, el nombre, el = y el valor. page va igual, y su valor ya lo tienes en una variable.
+
+Al pulsar el botón te saldrá además otro error en la consola, Assignment to constant variable. Mira con qué palabra declaraste url arriba y qué intentas hacer con ella dentro del listener.
+
+Una pregunta para pensar: la URL se construye en el momento en que se ejecuta esa línea. Si contador cambia después, ¿cambia sola la URL que ya estaba hecha? Con eso sabrás si tu línea del listener sobra o hace falta.
+
+Para comprobarlo: en F12 → Red, pulsa el botón y mira la dirección de cada petición. Tiene que cambiar el número de página, y los títulos nuevos deben salir debajo de los anteriores.
+
+Cuando funcione, haz un commit: «Muestra las tendencias y carga más páginas». Después vemos el try/catch y el aviso de «Cargando…». ¿Qué nombres has encontrado en las series?
+
